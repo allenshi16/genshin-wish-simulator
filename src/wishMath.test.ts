@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { chanceForFeaturedCopies, fiveStarRate, initialBannerState, makeBannerWish, primogemsToWishes } from './wishMath'
+import { chanceForFeaturedCopies, expectedWishesForFeaturedCopies, guaranteedWishesForFeaturedCopies, fiveStarRate, initialBannerState, makeBannerWish, primogemsToWishes } from './wishMath'
 
 describe('multi-banner wish mechanics', () => {
   it('forces character five star on wish 90', () => {
@@ -59,5 +59,33 @@ describe('multi-banner wish mechanics', () => {
     expect(primogemsToWishes(319)).toBe(1)
     expect(chanceForFeaturedCopies(180, 1, { pity5: 0, guaranteed5: false })).toBe(1)
     expect(fiveStarRate(79, 'weapon')).toBe(1)
+  })
+})
+
+describe('character budget interpretation', () => {
+  it('distinguishes a five-star guarantee from a featured guarantee at 89 pity', () => {
+    expect(chanceForFeaturedCopies(0, 1, { pity5: 89, guaranteed5: true })).toBe(0)
+    expect(chanceForFeaturedCopies(1, 1, { pity5: 89, guaranteed5: false })).toBe(0.5)
+    expect(chanceForFeaturedCopies(1, 1, { pity5: 89, guaranteed5: true })).toBe(1)
+    expect(guaranteedWishesForFeaturedCopies(1, { pity5: 89, guaranteed5: false })).toBe(91)
+    expect(expectedWishesForFeaturedCopies(1, { pity5: 89, guaranteed5: true })).toBe(1)
+  })
+
+  it('requires a new guarantee cycle for each additional featured copy', () => {
+    const state = { pity5: 89, guaranteed5: true }
+    expect(guaranteedWishesForFeaturedCopies(3, state)).toBe(361)
+    expect(chanceForFeaturedCopies(1, 3, state)).toBe(0)
+    expect(chanceForFeaturedCopies(361, 3, state)).toBe(1)
+  })
+
+  it('matches the mean to the survival sum of the featured probability distribution', () => {
+    const state = { pity5: 85, guaranteed5: false }
+    const bound = guaranteedWishesForFeaturedCopies(1, state)
+    let survivalSum = 0
+    for (let wishes = 0; wishes < bound; wishes += 1) {
+      survivalSum += 1 - chanceForFeaturedCopies(wishes, 1, state)
+    }
+    expect(expectedWishesForFeaturedCopies(1, state)).toBeCloseTo(survivalSum, 8)
+    expect(survivalSum).toBeLessThan(bound)
   })
 })

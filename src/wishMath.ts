@@ -103,9 +103,32 @@ export function makeBannerWish(
   }
 }
 
+/** Remaining wishes under the character-event model, from the current pity. */
+export function guaranteedWishesForFeaturedCopies(copies: number, state: Pick<BannerState, 'pity5' | 'guaranteed5'>): number {
+  return Math.max(1, Math.floor(copies)) * 180 - state.pity5 - (state.guaranteed5 ? 90 : 0)
+}
+
+function expectedWishesToFiveStar(pity: number): number {
+  let survival = 1
+  let expected = 0
+  for (let current = pity; current < 90; current += 1) {
+    expected += survival
+    survival *= 1 - fiveStarRate(current, 'character')
+  }
+  return expected
+}
+
+/** Mean additional wishes, not a guarantee or a percentile. */
+export function expectedWishesForFeaturedCopies(copies: number, state: Pick<BannerState, 'pity5' | 'guaranteed5'>): number {
+  const freshFiveStar = expectedWishesToFiveStar(0)
+  return expectedWishesToFiveStar(state.pity5)
+    + (state.guaranteed5 ? 0 : 0.5 * freshFiveStar)
+    + (Math.max(1, Math.floor(copies)) - 1) * 1.5 * freshFiveStar
+}
+
 export function chanceForFeaturedCopies(wishes: number, copies: number, state: Pick<BannerState, 'pity5' | 'guaranteed5'>): number {
   const target = Math.max(1, Math.floor(copies))
-  const worstCase = (state.guaranteed5 ? 90 : 180) - state.pity5 + (target - 1) * 180
+  const worstCase = guaranteedWishesForFeaturedCopies(target, state)
   if (wishes >= worstCase) return 1
   let branches = new Map<string, number>([[`${state.pity5}:${state.guaranteed5 ? 1 : 0}:0`, 1]])
   for (let index = 0; index < wishes; index += 1) {

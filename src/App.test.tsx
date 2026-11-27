@@ -72,6 +72,17 @@ describe('simulator pull lifecycle', () => {
     expect(mcp).toHaveAttribute('rel', 'noopener noreferrer')
   })
 
+  it('does not round an insufficient budget into a displayed guarantee', () => {
+    render(<App />)
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Estimated daily income' }), { target: { value: '0' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Primogems on hand' }), { target: { value: String(179 * 160) } })
+    expect(screen.getByText('>99%')).toBeInTheDocument()
+    expect(screen.getByText('1-wish worst-case gap')).toBeInTheDocument()
+    fireEvent.change(screen.getByRole('spinbutton', { name: 'Primogems on hand' }), { target: { value: String(180 * 160) } })
+    expect(screen.getByText('100%')).toBeInTheDocument()
+    expect(screen.getByText('0-wish worst-case gap')).toBeInTheDocument()
+  })
+
   it('states the unofficial fan-project disclaimer on the homepage', () => {
     render(<App />)
     const disclaimer = /Astral Wish Lab is an unofficial fan project and is not affiliated with, endorsed, or sponsored by HoYoverse or any game publisher/

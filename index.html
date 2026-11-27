@@ -52,9 +52,9 @@
           { "@type": "Question", "name": "How does the 50/50 system work in Genshin Impact?",
             "acceptedAnswer": { "@type": "Answer", "text": "When you pull a 5-star on a character event banner, there is a 50% chance it is the featured character and a 50% chance it is a standard 5-star. If you lose the 50/50, your next 5-star on a character banner is guaranteed to be the featured character. Both pity count and the guarantee carry over between banners." } },
           { "@type": "Question", "name": "When does soft pity start?",
-            "acceptedAnswer": { "@type": "Answer", "text": "Soft pity begins at pull 74 on character banners. From pull 74 onward the 5-star rate climbs approximately 6% per pull until it reaches 100% at hard pity (pull 90). This is why most 5-stars arrive between pulls 74 and 82." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "Soft pity begins at pull 74 on character banners. From pull 74 onward the 5-star rate climbs by 6 percentage points per pull in this approximate model until it reaches 100% at hard pity (pull 90). This curve is not verified server behavior." } },
           { "@type": "Question", "name": "Is this wish simulator accurate?",
-            "acceptedAnswer": { "@type": "Answer", "text": "The simulator uses the same probability model as the real game: 0.6% base 5-star rate, soft pity ramp from pull 74, 90 hard pity, 50/50 featured check with post-loss guarantee, and 10-wish 4-star hard pity. Soft-pity curves are labelled approximations. Results are simulated locally in your browser." } },
+            "acceptedAnswer": { "@type": "Answer", "text": "The simulator uses a simplified educational model: 0.6% base 5-star rate, soft pity ramp from pull 74, 90 hard pity, 50/50 featured check with post-loss guarantee, and 10-wish 4-star hard pity. Soft-pity curves are labelled approximations. Results are simulated locally in your browser." } },
           { "@type": "Question", "name": "Do I need to log in or connect my game account?",
             "acceptedAnswer": { "@type": "Answer", "text": "No. Astral Wish Lab is completely free and requires no login, no game account, and no download. All wish history and collection data stays in your browser's local storage." } },
           { "@type": "Question", "name": "How many primogems do I need per patch?",
@@ -128,43 +128,30 @@
         <p>The collection log tracks every unique item you have pulled across all sessions. Duplicate characters advance constellation levels; duplicate weapons advance refinement ranks. All data persists in your browser's local storage between visits.</p>
 
         <h2>What is the Genshin pity system?</h2>
-        <p>The pity system is the most important mechanic for any Genshin Impact player who pulls for 5-star characters. Here is exactly how it works on character event banners:</p>
+        <p>The pity system is the most important mechanic for any Genshin Impact player who pulls for 5-star characters. The simulator uses the following simplified character-event model:</p>
         
         <h3>What is the base 5-star rate?</h3>
         <p><strong>Base rate:</strong> Every pull has a 0.6% chance to yield a 5-star item. This is the flat rate for pulls 1 through 73.</p>
         
         <h3>When does soft pity start?</h3>
-        <p><strong>Soft pity (pull 74 to 89):</strong> From pull 74 onward, the 5-star rate increases by approximately 6% per pull. Pull 74 is about 6.6%, pull 80 is about 42.6%, and by pull 89 the rate is near-certain. This is why the vast majority of 5-star pulls arrive between pulls 74 and 82 — rarely do players reach hard pity.</p>
+        <p><strong>Soft pity (pull 74 to 89):</strong> From pull 74 onward, the 5-star rate increases by 6 percentage points per pull in this approximate model. Pull 74 is about 6.6%, pull 80 is about 42.6%, and by pull 89 the rate is near-certain. These are model probabilities, not measurements of live game outcomes.</p>
         
-        <h3>5-star probability table (character banner)</h3>
-        <table>
-          <thead>
-            <tr><th>Pull number</th><th>5-star rate</th><th>Cumulative chance</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>1–73</td><td>0.6% per pull</td><td>39.6% by pull 73</td></tr>
-            <tr><td>74</td><td>~6.6%</td><td>~42.6%</td></tr>
-            <tr><td>76 (median)</td><td>~18.6%</td><td>~50% (half of players)</td></tr>
-            <tr><td>80</td><td>~42.6%</td><td>~91.85%</td></tr>
-            <tr><td>90 (hard pity)</td><td>100%</td><td>100%</td></tr>
-          </tbody>
-        </table>
-        <p><em>Source: Computed probabilities verified against community data mining projects. See <a href="https://github.com/Andrewthe13th/Genshin_Impact_Wish_History_Exporter" target="_blank" rel="noopener">community wish history research</a> for raw data.</em></p>
-        
+        <p>These are conditional rates for the next pull after reaching that pity, not cumulative chances of obtaining a 5★ within a budget. The soft-pity curve is an approximation used by this simulator, not verified server behavior. See the <a href="/guides/pity-system/">model probability table</a> for cumulative odds.</p>
+
         <h3>What is hard pity?</h3>
-        <p><strong>Hard pity (pull 90):</strong> If you have not pulled a 5-star by your 89th wish, the 90th pull is guaranteed to be a 5-star. This is the absolute worst case. The median number of pulls for a 5-star is approximately 76 — half of all players get their 5-star by then.</p>
-        
+        <p>In this model, the 90th character wish since the last 5★ guarantees a 5★. It does not guarantee the featured character unless the post-loss guarantee is active.</p>
+
         <h3>How does the 50/50 guarantee work?</h3>
         <p><strong>50/50 and guarantee:</strong> Your first 5-star on a character event banner has a 50% chance to be the featured rate-up character and a 50% chance to be a standard 5-star character. If you lose the 50/50 (pull a standard character), your next 5-star on any character event banner is guaranteed to be the featured character. Both the pity counter and the guarantee status carry over between banners.</p>
         
         <h3>What is the worst-case scenario?</h3>
-        <p>The worst-case scenario for obtaining one featured 5-star character is therefore 180 pulls: 90 for the first 5-star (which you might lose the 50/50 on) plus another 90 for the guaranteed featured 5-star. The expected value is approximately 61.3 pulls per 5-star, or about 105 pulls to secure a featured character on average.</p>
+        <p>The worst-case scenario for obtaining one featured 5-star character is therefore 180 pulls: 90 for the first 5-star (which you might lose the 50/50 on) plus another 90 for the guaranteed featured 5-star. The interactive planner computes the mean additional wishes from your current pity and guarantee using this model. A mean is an average over repeated attempts, not a guaranteed budget or a deadline. Your projected chance is the probability of obtaining at least the target number of new featured copies within your whole-wish budget; each wish costs 160 primogems.</p>
         <p>For the complete probability table computed from pull 1 to pull 90, see the <a href="/guides/pity-system/">pity system math guide with exact cumulative odds</a>.</p>
 
         <h2>How does the weapon banner work?</h2>
         
         <h3>What are the weapon banner rates?</h3>
-        <p>The weapon event banner uses a slightly different model. The base 5-star rate is 0.7% (slightly higher than the character banner), and hard pity is at 80 pulls instead of 90. Soft pity also applies on the weapon banner, starting from a similar pull threshold.</p>
+        <p>The weapon event banner uses a slightly different model. The base 5-star rate is 0.7% (slightly higher than the character banner), and hard pity is at 80 pulls instead of 90. Our approximate weapon soft-pity curve starts increasing the rate at pull 63.</p>
         
         <h3>How do character and weapon banners compare?</h3>
         <table>
@@ -174,11 +161,11 @@
           <tbody>
             <tr><td>Base 5-star rate</td><td>0.6%</td><td>0.7%</td></tr>
             <tr><td>Hard pity</td><td>90 pulls</td><td>80 pulls</td></tr>
-            <tr><td>Soft pity starts</td><td>Pull 74</td><td>Pull ~65</td></tr>
-            <tr><td>50/50 mechanic</td><td>Yes (featured vs standard)</td><td>No (Fate Points instead)</td></tr>
+            <tr><td>Soft pity starts</td><td>Pull 74</td><td>Pull 63 (approximate model)</td></tr>
+            <tr><td>50/50 mechanic</td><td>Yes (featured vs standard)</td><td>75% featured check plus selected-path guarantee</td></tr>
             <tr><td>Guarantee system</td><td>Post-loss guarantee carries over</td><td>Fate Points (max 1)</td></tr>
             <tr><td>Worst case for featured</td><td>180 pulls</td><td>160 pulls</td></tr>
-            <tr><td>Pity carries over?</td><td>Yes (between character banners)</td><td>No (Fate Points reset)</td></tr>
+            <tr><td>Pity carries over?</td><td>Yes (between character banners)</td><td>Pity and Fate Points are separate; changing the selected path resets Fate Points</td></tr>
           </tbody>
         </table>
         
@@ -189,7 +176,7 @@
         </blockquote>
         
         <h3>What is the worst case for weapon pulls?</h3>
-        <p>This means the worst case for a specific weapon is 80 pulls (hard pity) if you win the path check on the first 5-star, or up to 160 pulls if you lose the first path check and need a second 5-star. Plan accordingly — weapon pulls is expensive and do not carry over.</p>
+        <p>This means the worst case for a specific weapon is 80 pulls (hard pity) if you win the path check on the first 5-star, or up to 160 pulls if you lose the first path check and need a second 5-star. This simulator keeps separate weapon pity. Changing the selected path resets Fate Points, not the weapon pity counter.</p>
 
         <h2>How many primogems do I need per patch?</h2>
         <p>Before pulling on any banner, it helps to know how many primogems you can realistically earn before the banner ends. A typical Genshin Impact patch lasts six weeks (two phases of about three weeks each).</p>
@@ -247,8 +234,8 @@
         <h2>Frequently asked questions</h2>
         <p><strong>What is a Genshin Impact wish simulator?</strong> A wish simulator lets you rehearse character-event, weapon, and standard pulls without spending primogems in the real game. Astral Wish Lab simulates the exact pity model — 0.6% base rate, soft pity from pull 74, hard pity at 90, 50/50 with post-loss guarantee — and tracks your local wish statistics.</p>
         <p><strong>How does the 50/50 system work in Genshin Impact?</strong> When you pull a 5-star on a character event banner, there is a 50% chance it is the featured character and a 50% chance it is a standard 5-star. If you lose the 50/50, your next 5-star on a character banner is guaranteed to be the featured character. Both pity count and the guarantee carry over between banners.</p>
-        <p><strong>When does soft pity start?</strong> Soft pity begins at pull 74 on character banners. From pull 74 onward the 5-star rate climbs approximately 6% per pull until it reaches 100% at hard pity (pull 90). This is why most 5-stars arrive between pulls 74 and 82.</p>
-        <p><strong>Is this wish simulator accurate?</strong> The simulator uses the same probability model as the real game: 0.6% base 5-star rate, soft pity ramp from pull 74, 90 hard pity, 50/50 featured check with post-loss guarantee, and 10-wish 4-star hard pity. Soft-pity curves are labelled approximations. Results are simulated locally in your browser — no server-side randomness.</p>
+        <p><strong>When does soft pity start?</strong> Soft pity begins at pull 74 on character banners. From pull 74 onward the 5-star rate climbs by 6 percentage points per pull in this approximate model until it reaches 100% at hard pity (pull 90). This curve is not verified server behavior.</p>
+        <p><strong>Is this wish simulator accurate?</strong> The simulator uses a simplified educational model: 0.6% base 5-star rate, soft pity ramp from pull 74, 90 hard pity, 50/50 featured check with post-loss guarantee, and 10-wish 4-star hard pity. Soft-pity curves are labelled approximations. Results are simulated locally in your browser — no server-side randomness.</p>
         <p><strong>Do I need to log in or connect my game account?</strong> No. Astral Wish Lab is completely free and requires no login, no game account, and no download. All wish history and collection data stays in your browser's local storage. You can clear your data at any time using the reset button.</p>
         <p><strong>How many primogems do I need per patch?</strong> A free-to-play player earns roughly 7,700 primogems per 42-day patch (about 48 wishes) from dailies, events, Spiral Abyss, Imaginarium Theater and mail. With Welkin Moon that rises to ~67 wishes, and with Welkin + Battle Pass to ~75. Use the primogem planner on this page to calculate your exact budget for the characters you want.</p>
         <p><strong>Does pity reset between banners?</strong> No. Pity count and the 50/50 guarantee both carry over between character event banners. If you are at 70 pity now, you stay at 70 pity when the next character banner starts. The worst case for one featured character is 180 pulls (90 hard pity plus 90 guaranteed). Note that weapon banner Fate Points do reset when the weapon banner ends.</p>
