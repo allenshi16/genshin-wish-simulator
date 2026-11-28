@@ -4,7 +4,7 @@
  * -----------------------------------------
  * Generates two banner-timing pages:
  *   /next-banner/   — current + next banner info, countdown, simulator links
- *   /countdown/     — pure countdown with multi-timezone switching
+ *   /countdown/     — current event-wish window and the official duration
  *
  * Data source: scripts/banner-schedule.json (update manually when banners change)
  *
@@ -39,6 +39,53 @@ function formatDate(iso) {
   return new Date(iso).toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, ' UTC')
 }
 
+function isOfficial(phase) {
+  return Boolean(phase && phase.durationText)
+}
+
+function jsonEscape(value) {
+  return JSON.stringify(String(value)).slice(1, -1)
+}
+
+function wishHeading(wish) {
+  return wish.name || wish.kind
+}
+
+function wishCard(wish) {
+  const bits = []
+  if (wish.kind && wish.name && wish.kind !== wish.name) bits.push(`<p>${esc(wish.kind)}</p>`)
+  if (wish.featured) bits.push(`<p>${esc(wish.featured)}</p>`)
+  const stars = (wish.fourStars || []).filter((name) => name && name !== 'TBA')
+  if (stars.length) bits.push(`<p>4★ rate-up: ${stars.map(esc).join(', ')}</p>`)
+  if (wish.note) bits.push(`<p>${esc(wish.note)}.</p>`)
+  return `<div class="banner-card current">
+    <span class="tag tag-now">NOW</span>
+    <h2>${esc(wishHeading(wish))}</h2>
+    ${bits.join('\n    ')}
+  </div>`
+}
+
+function wishParagraph(wish) {
+  const bits = []
+  if (wish.kind && wish.name && wish.kind !== wish.name) bits.push(esc(wish.kind))
+  if (wish.featured) bits.push(esc(wish.featured))
+  const stars = (wish.fourStars || []).filter((name) => name && name !== 'TBA')
+  if (stars.length) bits.push(`4★ rate-up: ${stars.map(esc).join(', ')}`)
+  if (wish.note) bits.push(esc(wish.note))
+  return `<p><strong>${esc(wishHeading(wish))}</strong> — ${bits.join('. ')}.</p>`
+}
+
+function previousParagraph(phase) {
+  const prev = phase.previous
+  if (!prev?.durationText) return ''
+  return `<p>The previous phase was Version ${esc(prev.version)} ${esc(prev.label)} (${esc(prev.durationText)}): ${esc(prev.summary)}.</p>`
+}
+
+function noticeParagraph(info) {
+  if (!info?.url || !info?.title) return ''
+  return `<p>Duration and lineup follow the official HoYoLAB notice <a href="${esc(info.url)}">${esc(info.title)}</a>.</p>`
+}
+
 // Most recent confirmed (non-TBA) banner from history — used for factual
 // "next banner after X" phrasing when the current phase is unannounced.
 const lastConfirmed = bannerHistory.versions
@@ -53,6 +100,49 @@ function generateNextBanner() {
   const OUT_DIR = join(ROOT, 'public', 'next-banner')
   mkdirSync(OUT_DIR, { recursive: true })
 
+  const official = isOfficial(current)
+  let titleFull
+  let h1Html
+  let introHtml
+  let countdownBlock
+  let bannerGridHtml
+  let afterGridHtml
+  let whenEndsTitleHtml
+  let whenEndsBodyHtml
+  let pullOrSaveTitleHtml
+  let faqNextAnswer
+  let metaDesc
+  let ogDesc
+  let articleDescription
+
+  if (official) {
+    const phaseLabel = `Version ${current.version} ${current.label}`
+    const launched = schedule.versionLaunched ? ` (launched ${schedule.versionLaunched})` : ''
+    const subtitle = schedule.versionSubtitle ? ` of ${schedule.versionSubtitle}` : ''
+    titleFull = `Genshin Next Banner: Current ${phaseLabel}`
+    h1Html = `<h1>Genshin Next Banner — Current ${esc(phaseLabel)}</h1>`
+    introHtml = `<p>${esc(phaseLabel)}${esc(subtitle)}${esc(launched)} is the current Genshin Impact event-wish window. The official Event Wish Duration, written the same way for all four wishes, is <strong>${esc(current.durationText)}</strong>.</p>
+${previousParagraph(current)}
+${noticeParagraph(schedule.officialNotice)}`
+    countdownBlock = `<div class="countdown-label">${esc(phaseLabel)} is the current event-wish window</div>
+<div class="countdown duration" id="countdown">${esc(current.durationText)}</div>
+<div class="countdown-label">Official Event Wish Duration, quoted as written. The notice does not label a timezone on this line, so this page does not convert it to UTC.</div>`
+    bannerGridHtml = (current.wishes || []).map(wishCard).join('\n  ')
+    afterGridHtml = `<p><a class="sim-cta" href="/">Try the wish simulator →</a></p>
+  <div class="banner-card next-phase">
+    <span class="tag tag-next">NEXT</span>
+    <h2>Next phase — not yet officially announced</h2>
+    <p>${esc(current.upcoming?.summary || 'The next phase has not yet been officially announced.')}</p>
+    <a class="sim-cta" href="/countdown/">See full countdown →</a>
+  </div>`
+    whenEndsTitleHtml = `When does the ${esc(phaseLabel)} banner end?`
+    whenEndsBodyHtml = `<p>The official Event Wish Duration is <strong>${esc(current.durationText)}</strong>. Harmonious Abundance, Ya-hoho! Compendium, Epitome Invocation, and the Chronicled Wish Names Forged Beneath Blazing Skies all use that duration. The notice does not label a timezone on the duration line, so this page quotes it as written and does not convert it to UTC. The same duration is quoted on the <a href="/countdown/">countdown page</a>.</p>`
+    pullOrSaveTitleHtml = `Should you pull in ${esc(phaseLabel)} or save?`
+    faqNextAnswer = current.upcoming?.summary || 'The next phase has not yet been officially announced.'
+    metaDesc = `${phaseLabel} is the current Genshin Impact event-wish window: ${current.durationText}. Zibai, Linnea, Epitome Invocation, and Chronicled Wish are running. The next phase is not announced.`
+    ogDesc = `${phaseLabel} event wishes run ${current.durationText}. The next phase is not officially announced.`
+    articleDescription = `${phaseLabel} is the current Genshin Impact event-wish window. Official duration: ${current.durationText}. The next phase has not yet been officially announced.`
+  } else {
   const curChar = current.character
   const nxtChar = current.next
   const isCurTBA = curChar.name === 'TBA' || curChar.name === undefined
@@ -68,7 +158,7 @@ function generateNextBanner() {
   else if (isBannerNotStarted) pageState = 'not-started'
 
   // Title: named character when known; otherwise "after <last confirmed>" + version
-  const titleFull = isCurTBA
+  titleFull = isCurTBA
     ? (lastConfirmed
       ? `Genshin Next Banner After ${lastConfirmed.character}: Countdown & Prediction`
       : `Genshin Next Banner ${current.version}: Countdown & Prediction`)
@@ -76,10 +166,6 @@ function generateNextBanner() {
 
   // Helper for conditional text
   const charOrTBA = (val) => (val === 'TBA' || val === undefined ? 'To be announced' : val)
-  const elementOrTBA = () => isCurTBA ? 'To be announced' : curChar.element
-  const weaponOrTBA = () => isCurTBA ? 'To be announced' : curChar.weapon
-  const roleOrTBA = () => isCurTBA ? 'To be announced' : curChar.role
-
   // Build stat row only if not TBA
   const statRowHtml = isCurTBA ? '' : `
     <div class="stat-row">
@@ -95,14 +181,14 @@ function generateNextBanner() {
     : '<p>4★ rate-up: To be announced</p>'
 
   // H1 display
-  const h1Html = isCurTBA
+  h1Html = isCurTBA
     ? (lastConfirmed
       ? `<h1>Genshin Next Banner After ${esc(lastConfirmed.character)} — Version ${esc(current.version)} ${esc(current.label)}</h1>`
       : `<h1>Genshin Next Banner — Version ${esc(current.version)}</h1>`)
     : `<h1>Genshin Next Banner: <span class="star">${'★'.repeat(curChar.rarity || 5)}</span> ${esc(curChar.name)}</h1>`
 
   // Intro paragraph
-  const introHtml = isCurTBA
+  introHtml = isCurTBA
     ? `<p>Genshin Impact Version ${esc(current.version)} ${esc(current.label)} runs until <strong>${formatDate(current.endUtc)}</strong>. The featured character for this phase is not yet confirmed in our schedule${lastConfirmed ? ` — the most recent confirmed banner was <strong>${esc(lastConfirmed.character)}</strong> (${esc(lastConfirmed.element)}, ended ${esc(lastConfirmed.end)})` : ''}. Live countdown, next-phase start date and full banner history below.</p>`
     : `<p>The current Genshin Impact banner features <strong>${esc(curChar.name)}</strong> — a ${curChar.rarity}-star <strong>${esc(curChar.element)}</strong> ${esc(curChar.weapon)} user (${esc(curChar.role)}). Banner ends <strong>${formatDate(current.endUtc)}</strong>. Countdown and next-phase prediction below.</p>`
 
@@ -150,14 +236,21 @@ function generateNextBanner() {
     <a class="sim-cta" href="/countdown/">See full countdown →</a>
   </div>`
 
+  countdownBlock = `${countdownLabelHtml}
+<div class="countdown" id="countdown" data-end="${current.endUtc}">—</div>
+<div class="tz-row" id="tzRow"></div>`
+  bannerGridHtml = `${currentCardHtml}
+  ${nextCardHtml}`
+  afterGridHtml = ''
+
   // "When does X banner end?" section
-  const whenEndsTitleHtml = isCurTBA ? 'When does the current banner end?' : `When does the ${esc(curChar.name)} banner end?`
-  const whenEndsBodyHtml = isCurTBA
+  whenEndsTitleHtml = isCurTBA ? 'When does the current banner end?' : `When does the ${esc(curChar.name)} banner end?`
+  whenEndsBodyHtml = isCurTBA
     ? `<p>The current Version ${esc(current.version)} ${esc(current.label)} banner ends <strong>${formatDate(current.endUtc)}</strong>. After it ends, Version ${esc(next.version)} ${esc(next.label)} begins on ${formatDate(next.startUtc)}. Track the exact moment on the <a href="/countdown/">countdown page</a>.</p>`
     : `<p>The current character event banner featuring ${esc(curChar.name)} runs from ${formatDate(current.startUtc)} to <strong>${formatDate(current.endUtc)}</strong>. That gives you roughly ${Math.round((endUtc - new Date(current.startUtc)) / 86400000)} days. After this phase ends, the next phase (${next.label}) begins immediately with ${charOrTBA(nxtChar.character)}.</p>`
 
   // "Should you pull for X or save for Y?" section
-  const pullOrSaveTitleHtml = isCurTBA && isNxtTBA
+  pullOrSaveTitleHtml = isCurTBA && isNxtTBA
     ? 'Planning your pulls'
     : isCurTBA
     ? `Should you save for ${charOrTBA(nxtChar.character)}?`
@@ -166,13 +259,18 @@ function generateNextBanner() {
     : `Should you pull for ${esc(curChar.name)} or save for ${esc(nxtChar.character)}?`
 
   // FAQ answer for "When is the next Genshin banner?"
-  const faqNextAnswer = isNxtTBA
+  faqNextAnswer = isNxtTBA
     ? `The next phase (Version ${next.version} ${next.label}) begins ${formatDate(next.startUtc)}. Character details to be announced.`
     : `The next phase begins ${formatDate(next.startUtc)} with ${nxtChar.character}. Check the next banner page for live countdown and updates.`
 
-  const metaDesc = isCurTBA
+  metaDesc = isCurTBA
     ? `When does the current Genshin Impact banner end? Version ${current.version} ${current.label} runs until ${formatDate(current.endUtc)}${lastConfirmed ? `, after ${lastConfirmed.character}'s banner` : ''}. Live countdown, next banner prediction and wish simulator.`
     : `When does the current Genshin Impact banner end? ${curChar.name} is up now until ${formatDate(current.endUtc)}. See the countdown, next banner prediction, and jump into the wish simulator.`
+  ogDesc = `Current banner ends ${formatDate(current.endUtc)}. See the next Genshin banner prediction, countdown timer, and wish simulator.`
+  articleDescription = isCurTBA
+    ? `Genshin Impact Version ${current.version} next banner${lastConfirmed ? ' after ' + lastConfirmed.character : ''}: end date, live countdown and next-phase predictions.`
+    : `Current Genshin banner featuring ${curChar.name} ends ${formatDate(current.endUtc)}. Includes countdown, next phase speculation, and wish simulator.`
+  }
 
   const html = `<!DOCTYPE html>
 <html lang="en">
@@ -180,7 +278,7 @@ function generateNextBanner() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${titleFull}</title>
-<meta name="description" content="${metaDesc}">
+<meta name="description" content="${esc(metaDesc)}">
 <link rel="canonical" href="${CANONICAL_BASE}/next-banner/">
 <meta name="robots" content="index,follow">
 <meta name="adsense-client" content="${ADSENSE_CLIENT}">
@@ -188,7 +286,7 @@ function generateNextBanner() {
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article">
 <meta property="og:title" content="${titleFull}">
-<meta property="og:description" content="Current banner ends ${formatDate(current.endUtc)}. See the next Genshin banner prediction, countdown timer, and wish simulator.">
+<meta property="og:description" content="${esc(ogDesc)}">
 <meta property="og:url" content="${CANONICAL_BASE}/next-banner/">
 <meta property="og:image" content="${CANONICAL_BASE}/og-card.svg">
 <meta name="twitter:card" content="summary_large_image">
@@ -198,7 +296,7 @@ function generateNextBanner() {
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "${titleFull}",
-  "description": "${isCurTBA ? `Genshin Impact Version ${current.version} next banner${lastConfirmed ? ' after ' + lastConfirmed.character : ''}: end date, live countdown and next-phase predictions.` : 'Current Genshin banner featuring ' + esc(curChar.name) + ' ends ' + formatDate(current.endUtc) + '. Includes countdown, next phase speculation, and wish simulator.'}",
+  "description": "${jsonEscape(articleDescription)}",
   "url": "${CANONICAL_BASE}/next-banner/",
   "author": { "@type": "Organization", "name": "Astral Wish Lab" },
   "datePublished": "${schedule.updated}",
@@ -215,7 +313,7 @@ function generateNextBanner() {
     { "@type": "Question", "name": "Does pity reset between banners?",
       "acceptedAnswer": { "@type": "Answer", "text": "No. Pity carries over between all character event banners. If you are at 70 pity now, you stay at 70 pity when the next banner starts." } },
     { "@type": "Question", "name": "When is the next Genshin banner?",
-      "acceptedAnswer": { "@type": "Answer", "text": "${faqNextAnswer}" } }
+      "acceptedAnswer": { "@type": "Answer", "text": "${jsonEscape(faqNextAnswer)}" } }
   ]
 }
 </script>
@@ -230,6 +328,7 @@ h2{font-size:1.35rem;margin:0 0 10px;color:var(--cyan)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
 .card h2{margin-top:0}
 .countdown{font:700 clamp(28px,5vw,48px) ui-monospace,monospace;color:var(--gold);text-align:center;padding:20px 0;letter-spacing:2px}
+.countdown.duration{font-size:clamp(16px,3.4vw,28px);letter-spacing:0;line-height:1.35}
 .countdown-label{text-align:center;color:var(--dim);font-size:13px;margin-bottom:8px}
 .tz-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:10px 0}
 .tz-chip{padding:6px 14px;border:1px solid var(--line);border-radius:20px;font-size:12px;color:var(--dim);background:transparent}
@@ -264,15 +363,13 @@ ${h1Html}
 ${introHtml}
 
 <div class="card">
-${countdownLabelHtml}
-<div class="countdown" id="countdown" data-end="${current.endUtc}">—</div>
-<div class="tz-row" id="tzRow"></div>
+${countdownBlock}
 </div>
 
 <div class="banner-grid">
-  ${currentCardHtml}
-  ${nextCardHtml}
+  ${bannerGridHtml}
 </div>
+${afterGridHtml}
 
 <div class="card">
 <h2>${whenEndsTitleHtml}</h2>
@@ -292,11 +389,11 @@ ${whenEndsBodyHtml}
 <table style="width:100%;border-collapse:collapse;font-size:13px;margin:14px 0">
 <thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Version</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Phase</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Character</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Element</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Dates</th></tr></thead>
 <tbody>
-${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(v.version)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.label)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--text)"><strong>${esc(p.character)}</strong></td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.element)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--dim)">${esc(p.start)} → ${esc(p.end)}</td></tr>`).join('\n')).join('\n')}
+${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(v.version)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.label)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--text)"><strong>${esc(p.wish ? `${p.character} — ${p.wish}` : p.character)}</strong></td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.element)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--dim)">${esc(p.start)} → ${esc(p.end)}</td></tr>`).join('\n')).join('\n')}
 </tbody>
 </table>
 </div>
-<p>This history covers ${bannerHistory.versions.length} versions (${bannerHistory.versions[bannerHistory.versions.length - 1]?.version || 'N/A'}–${bannerHistory.versions[0]?.version || 'N/A'}). For the full banner schedule including weapon banners and 4-star rate-ups, check the official Genshin Impact wiki.</p>
+<p>This history covers ${bannerHistory.versions.length} versions (${bannerHistory.versions[bannerHistory.versions.length - 1]?.version || 'N/A'}–${bannerHistory.versions[0]?.version || 'N/A'}). The current phase's weapon banner and 4-star rate-ups are listed above from the official notice.</p>
 </div>
 
 <div class="card">
@@ -304,7 +401,7 @@ ${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 
 <ul class="faq-list">
 <li><h3>How long does a Genshin banner last?</h3><p>Each phase lasts about 3 weeks (21 days). A version typically has two phases, so a version lasts about 6 weeks.</p></li>
 <li><h3>Does pity reset between banners?</h3><p>No. Pity carries over between all character event banners. If you're at 70 pity now, you stay at 70 pity when the next banner starts. See the <a href="/guides/pity-system/">full pity breakdown</a>.</p></li>
-<li><h3>When is the next Genshin banner?</h3><p>${faqNextAnswer}</p></li>
+<li><h3>When is the next Genshin banner?</h3><p>${esc(faqNextAnswer)}</p></li>
 </ul>
 </div>
 
@@ -320,11 +417,20 @@ ${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 
 </body>
 </html>`
 
-  const countdownJs = `// Countdown timer for banner pages
+  const countdownJs = official
+    ? `// The official duration is quoted as written and is not converted into a UTC countdown.
+(function () {
+  var el = document.getElementById('countdown');
+  if (!el || !el.getAttribute('data-end')) return;
+})();
+`
+    : `// Countdown timer for banner pages
 (function () {
   var el = document.getElementById('countdown');
   if (!el) return;
-  var end = new Date(el.getAttribute('data-end')).getTime();
+  var endAttr = el.getAttribute('data-end');
+  if (!endAttr) return;
+  var end = new Date(endAttr).getTime();
   var tzRow = document.getElementById('tzRow');
   var zones = [
     { label: 'UTC', tz: 'UTC' },
@@ -381,11 +487,126 @@ ${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 
 // ──────────────────────────────────────────────
 // /countdown/
 // ──────────────────────────────────────────────
-function generateCountdown() {
+function generateOfficialCountdown() {
   const OUT_DIR = join(ROOT, 'public', 'countdown')
   mkdirSync(OUT_DIR, { recursive: true })
 
-  const curChar = current.character
+  const phaseLabel = `Version ${current.version} ${current.label}`
+  const pageTitle = `Genshin Banner Countdown — Current ${phaseLabel}`
+  const metaDescription = `${phaseLabel} is the current Genshin Impact event-wish window. Official duration: ${current.durationText}. The next phase is not officially announced.`
+  const subtitle = schedule.versionSubtitle ? ` of ${schedule.versionSubtitle}` : ''
+  const launched = schedule.versionLaunched ? ` (launched ${schedule.versionLaunched})` : ''
+  const wishHtml = (current.wishes || []).map(wishParagraph).join('\n')
+
+  const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(pageTitle)}</title>
+<meta name="description" content="${esc(metaDescription)}">
+<link rel="canonical" href="${CANONICAL_BASE}/countdown/">
+<meta name="robots" content="index,follow">
+<meta name="adsense-client" content="${ADSENSE_CLIENT}">
+<meta name="ga-measurement" content="${GA_ID}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="${esc(pageTitle)}">
+<meta property="og:description" content="${esc(metaDescription)}">
+<meta property="og:url" content="${CANONICAL_BASE}/countdown/">
+<meta property="og:image" content="${CANONICAL_BASE}/og-card.svg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(pageTitle)}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "${jsonEscape(pageTitle)}",
+  "description": "${jsonEscape(metaDescription)}",
+  "url": "${CANONICAL_BASE}/countdown/",
+  "author": { "@type": "Organization", "name": "Astral Wish Lab" },
+  "datePublished": "${schedule.updated}",
+  "dateModified": "${schedule.updated}"
+}
+</script>
+<style>
+:root{--bg:#0a0f1e;--card:#131a2f;--line:#26304f;--text:#e8ecf7;--dim:#9aa4c4;--accent:#e8a0bf;--gold:#ffd166;--cyan:#83e4df}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.65}
+.wrap{max-width:720px;margin:0 auto;padding:28px 20px}
+a{color:#ffd6e8}
+h1{font-size:1.6rem;line-height:1.25;margin:0 0 8px}
+h2{font-size:1.2rem;margin:0 0 10px;color:var(--cyan)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:18px 0}
+.countdown-main{font:700 clamp(18px,4vw,32px) ui-monospace,monospace;color:var(--gold);text-align:center;padding:22px 0;letter-spacing:0;line-height:1.35}
+.countdown-label{text-align:center;color:var(--dim);font-size:14px;margin-bottom:6px}
+.countdown-sub{text-align:center;color:var(--dim);font-size:13px;margin-top:8px}
+.sim-cta{display:block;text-align:center;margin-top:18px;padding:14px 24px;background:var(--accent);color:#1a2035;font-weight:700;border-radius:8px;text-decoration:none;font-size:15px}
+.sim-cta:hover{opacity:.9}
+footer{margin-top:34px;color:var(--dim);font-size:.85rem}
+.ad-slot{margin-top:18px;min-height:0}.ad-slot:empty{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p><a href="/">← Back to Astral Wish Lab — Genshin Wish Simulator</a></p>
+
+<h1>Genshin Banner Countdown — Current ${esc(phaseLabel)}</h1>
+<p>${esc(phaseLabel)}${esc(subtitle)}${esc(launched)} is the current event-wish window. The official Event Wish Duration is <strong>${esc(current.durationText)}</strong>.</p>
+${previousParagraph(current)}
+
+<div class="card">
+<div class="countdown-label">Official Event Wish Duration</div>
+<div class="countdown-main" id="countdown">${esc(current.durationText)}</div>
+<div class="countdown-sub">Quoted as written. The official notice does not label a timezone on this line, so this page does not convert it to UTC.</div>
+</div>
+
+<div class="card">
+<h2>Current ${esc(phaseLabel)} wishes</h2>
+${wishHtml}
+${noticeParagraph(schedule.officialNotice)}
+</div>
+
+<div class="card">
+<h2>What about the next phase?</h2>
+<p>${esc(current.upcoming?.summary || 'The next phase has not yet been officially announced.')} Pity and the 50/50 guarantee carry over between character event wishes. Use the <a href="/">wish simulator</a> to rehearse pulls, or see the lineup on the <a href="/next-banner/">next banner page</a>.</p>
+<p>For the full probability breakdown, see the <a href="/guides/pity-system/">soft pity calculator</a>. To budget your primogems, check the <a href="/guides/primogem-planning/">primogem planning guide</a>.</p>
+<a class="sim-cta" href="/">Open the wish simulator →</a>
+</div>
+
+<div class="ad-slot" aria-hidden="true"></div>
+<footer>
+<p><a href="/">Wish Simulator</a> · <a href="/guides/pity-system/">Pity Calculator</a> · <a href="/next-banner/">Next Banner</a> · <a href="/characters/">All Characters</a></p>
+<p>Astral Wish Lab is an unofficial fan tool and is not affiliated with or endorsed by HoYoverse. <a href="/privacy/">Privacy</a></p>
+</footer>
+</div>
+<script src="/countdown/countdown.js" defer></script>
+<script src="/ads.js" defer></script>
+<script src="/ga.js" defer></script>
+</body>
+</html>`
+
+  const countdownJs = `// The official duration is quoted as written and is not converted into a UTC countdown.
+(function () {
+  var el = document.getElementById('countdown');
+  if (!el || !el.getAttribute('data-end')) return;
+})();
+`
+
+  writeFileSync(join(OUT_DIR, 'index.html'), html)
+  writeFileSync(join(OUT_DIR, 'countdown.js'), countdownJs)
+  console.log('Generated /countdown/ at ' + OUT_DIR)
+}
+
+function generateCountdown() {
+  if (isOfficial(current)) {
+    generateOfficialCountdown()
+    return
+  }
+
+  const OUT_DIR = join(ROOT, 'public', 'countdown')
+  mkdirSync(OUT_DIR, { recursive: true })
+
+  const curChar = current.character || { name: 'TBA', rarity: 5 }
   const isCurTBA = curChar.name === 'TBA' || curChar.name === undefined
   const bannerLabel = isCurTBA ? `Version ${current.version} ${current.label}` : curChar.name
   const titleName = isCurTBA ? `Version ${current.version}` : curChar.name
@@ -569,7 +790,11 @@ function updateSitemap() {
 
   newEntries.forEach((entry) => {
     const pattern = `<loc>%VITE_SITE_URL%${entry.loc}</loc>`
-    if (sitemap.includes(pattern)) return // already present
+    if (sitemap.includes(pattern)) {
+      const blockRe = new RegExp(`(<loc>%VITE_SITE_URL%${entry.loc}</loc>\\s*<lastmod>)[^<]*(</lastmod>)`)
+      sitemap = sitemap.replace(blockRe, `$1${entry.lastmod}$2`)
+      return
+    }
     const urlBlock = `  <url>\n    <loc>%VITE_SITE_URL%${entry.loc}</loc>\n    <lastmod>${entry.lastmod}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>${entry.priority}</priority>\n  </url>`
     // Insert before closing </urlset>
     sitemap = sitemap.replace('</urlset>', urlBlock + '\n</urlset>')

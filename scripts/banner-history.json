@@ -1,10 +1,18 @@
 {
   "versions": [
     {
+      "version": "7.2",
+      "phases": [
+        { "label": "Phase I", "character": "Mitya", "element": "Electro", "wish": "Myriad Patterns Unfold", "start": "After the Version 7.2 update", "end": "2026/11/24 17:59" },
+        { "label": "Phase I", "character": "Furina", "element": "Hydro", "wish": "Chanson of Many Waters", "start": "After the Version 7.2 update", "end": "2026/11/24 17:59" },
+        { "label": "Phase II", "character": "Zibai", "element": "Geo", "wish": "Harmonious Abundance", "start": "2026/11/24 18:00", "end": "2026/12/15 14:59" },
+        { "label": "Phase II", "character": "Linnea", "element": "Geo", "wish": "Ya-hoho! Compendium", "start": "2026/11/24 18:00", "end": "2026/12/15 14:59" }
+      ]
+    },
+    {
       "version": "7.1",
       "phases": [
-        { "label": "Phase 1", "character": "Columbina", "element": "Cryo", "start": "2026-10-08", "end": "2026-10-28" },
-        { "label": "Phase 2", "character": "TBA", "element": "TBA", "start": "2026-10-28", "end": "2026-11-18" }
+        { "label": "Phase 1", "character": "Columbina", "element": "Cryo", "start": "2026-10-08", "end": "2026-10-28" }
       ]
     },
     {

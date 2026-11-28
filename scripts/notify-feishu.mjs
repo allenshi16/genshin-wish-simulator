@@ -28,6 +28,29 @@ const data = JSON.parse(readFileSync(DATA_FILE, 'utf8'))
 const now = Date.now()
 const TWO_DAYS = 2 * 24 * 60 * 60 * 1000
 
+const quotedPhases = data.phases.filter((p) => p.durationText && !p.endUtc)
+if (quotedPhases.length === data.phases.length && quotedPhases.length > 0) {
+  const currentPhase = quotedPhases[0]
+  const names = (currentPhase.wishes || []).map((wish) => wish.name || wish.kind).join(', ')
+  const title = '✅ 卡池数据正常'
+  const lines = [
+    `当前卡池: ${names} (${data.version} ${currentPhase.label})`,
+    `官方持续时间（公告原文，未换算 UTC）: ${currentPhase.durationText}`,
+  ]
+  if (currentPhase.upcoming?.announced === false) lines.push('下一阶段尚未官方公布。')
+  lines.push('', '无需操作。')
+  log('Status: OK')
+  log(`Title: ${title}`)
+  if (DRY_RUN) {
+    log('DRY_RUN=true — official duration is quoted as written, with no UTC end instant.')
+    console.log(lines.join('\n'))
+  } else {
+    log('No notification needed.')
+  }
+  console.log('SENT=false')
+  process.exit(0)
+}
+
 // Find the current phase (started but not yet ended)
 const currentPhase = data.phases.find((p) => {
   const start = new Date(p.startUtc).getTime()

@@ -145,6 +145,13 @@ async function main() {
   let newData = null
   let source = 'none'
 
+  if (existing.lockedOfficial && !BANNER_DATA_URL) {
+    log('Schedule is locked to an official notice. Not replacing it from the wiki.')
+    log(`Existing data: version ${existing.version}, updated ${existing.updated}`)
+    console.log('CHANGED=false')
+    return
+  }
+
   // Strategy 1: Direct URL
   if (BANNER_DATA_URL) {
     try {
@@ -155,7 +162,13 @@ async function main() {
     }
   }
 
-  // Strategy 2: Fandom wiki
+  // Strategy 2: Fandom wiki. Never replace a locked official schedule with wiki text.
+  if (!newData && existing.lockedOfficial) {
+    log('Schedule is locked to an official notice. Skipping wiki replacement.')
+    console.log('CHANGED=false')
+    return
+  }
+
   if (!newData) {
     try {
       newData = await fetchFromWiki()

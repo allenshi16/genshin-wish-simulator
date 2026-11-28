@@ -1,51 +1,55 @@
 {
-  "version": "7.1",
-  "updated": "2026-11-03",
+  "version": "7.2",
+  "versionSubtitle": "Hour of Ruin",
+  "versionLaunched": "4 November 2026",
+  "updated": "2026-11-28",
+  "lockedOfficial": true,
+  "officialNotice": {
+    "title": "Version 7.2 Event Wishes Notice - Phase II",
+    "url": "https://www.hoyolab.com/article/47494924",
+    "published": "2026-11-19T08:00:07Z"
+  },
   "phases": [
     {
-      "id": "7.1-2",
-      "label": "Phase 2",
-      "version": "7.1",
-      "startUtc": "2026-10-28T18:00:00Z",
-      "endUtc": "2026-11-18T17:59:59Z",
-      "character": {
-        "name": "TBA",
-        "rarity": 5,
-        "element": "TBA",
-        "weapon": "TBA",
-        "role": "TBA"
-      },
-      "fourStars": ["Fischl", "Barbara", "Kujou Sara"],
-      "next": {
-        "speculated": true,
-        "character": "TBA",
-        "rarity": 5,
-        "element": "TBA",
-        "weapon": "TBA",
-        "role": "TBA"
-      }
-    },
-    {
-      "id": "7.2-1",
-      "label": "Phase 1",
+      "id": "7.2-2",
+      "label": "Phase II",
       "version": "7.2",
-      "startUtc": "2026-11-18T18:00:00Z",
-      "endUtc": "2026-12-09T17:59:59Z",
-      "character": {
-        "name": "TBA",
-        "rarity": 5,
-        "element": "TBA",
-        "weapon": "TBA",
-        "role": "TBA"
+      "durationText": "2026/11/24 18:00–2026/12/15 14:59",
+      "wishes": [
+        {
+          "kind": "Character Event Wish",
+          "name": "Harmonious Abundance",
+          "featured": "5-star “White Horse's Fleeting Spring” Zibai (Geo)",
+          "fourStars": ["Illuga", "Aino", "Ningguang"]
+        },
+        {
+          "kind": "Character Event Wish-2",
+          "name": "Ya-hoho! Compendium",
+          "featured": "5-star “Augur of Wonders” Linnea (Geo)",
+          "fourStars": ["Illuga", "Aino", "Ningguang"]
+        },
+        {
+          "kind": "Epitome Invocation",
+          "featured": "Lightbearing Moonshard (Sword), Golden Frostbound Oath (Bow)"
+        },
+        {
+          "kind": "Chronicled Wish",
+          "name": "Names Forged Beneath Blazing Skies",
+          "featured": "5-star Varesa, Chasca, Xilonen, Mualani, Kinich",
+          "note": "Same official duration as the other Phase II wishes"
+        }
+      ],
+      "previous": {
+        "version": "7.2",
+        "label": "Phase I",
+        "noticeTitle": "Version 7.2 Event Wishes Notice - Phase I",
+        "noticeUrl": "https://www.hoyolab.com/article/47284168",
+        "durationText": "After the Version 7.2 update—2026/11/24 17:59",
+        "summary": "Myriad Patterns Unfold: Mitya (Electro); Chanson of Many Waters: Furina (Hydro)"
       },
-      "fourStars": ["TBA", "TBA", "TBA"],
-      "next": {
-        "speculated": true,
-        "character": "TBA",
-        "rarity": 5,
-        "element": "TBA",
-        "weapon": "TBA",
-        "role": "TBA"
+      "upcoming": {
+        "announced": false,
+        "summary": "The next phase has not yet been officially announced. Version 7.3 has no official date, subtitle, Special Program, or banner lineup. This page does not estimate a start date."
       }
     }
   ]

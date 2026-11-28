@@ -2,32 +2,31 @@
 
 ## Update Schedule
 
-Update `banner-schedule.json` on each phase switch day (approximately every 3 weeks):
+Update `banner-schedule.json` when an official wish notice replaces the current phase. Do not fill the next phase from a guessed interval.
 
-- Genshin Impact versions have 2 phases each
-- Each phase lasts ~21 days
-- Phase switch days typically fall on Tuesdays (after weekly reset)
+## Calendar
 
-## Calendar (approximate)
+Do not invent phase dates. Quote the official notice duration as written. If that line has no timezone label, do not store `startUtc` / `endUtc` and do not convert the clock to UTC.
 
-| Version | Phase 1 Start | Phase 2 Start |
-|---------|---------------|---------------|
-| 7.1     | 2026-10-08    | 2026-10-28    |
-| 7.2     | 2026-11-18    | 2026-12-09    |
-| 7.3     | 2026-12-30    | 2027-01-20    |
-| 7.4     | 2027-01-20    | 2027-02-10    |
+Verified current phase, from HoYoLAB post 47494924 (“Version 7.2 Event Wishes Notice - Phase II”):
+
+| Version | Phase | Official duration (as written) |
+|---------|-------|--------------------------------|
+| 7.2 “Hour of Ruin” | Phase II (current) | 2026/11/24 18:00–2026/12/15 14:59 |
+
+Version 7.3 has not been officially announced. Do not add a date, subtitle, Special Program, or lineup for it until an official notice exists.
 
 ## Update Checklist
 
 1. Open `banner-schedule.json`
-2. Move current phase data to `banner-history.json` (if archiving)
-3. Update `phases[0]` with new current phase:
+2. Move the finished phase to `banner-history.json` only when its duration and characters come from an official notice
+3. Update `phases[0]` with the current phase:
    - `id`, `label`, `version`
-   - `startUtc`, `endUtc`
-   - `character.name`, `element`, `weapon`, `role`, `rarity`
-   - `fourStars[]`
-4. Update `phases[1]` with next phase (or TBA if unknown)
-5. Update `schedule.updated` to today's date (YYYY-MM-DD)
+   - `durationText` copied from the official notice
+   - `wishes[]` for every wish on that notice
+   - `upcoming.announced: false` when the next phase has no official notice, with no start date
+4. Set `lockedOfficial` to true for an official-notice schedule so the wiki fetcher does not replace it
+5. Update `updated` to today's date (YYYY-MM-DD)
 6. Run: `node scripts/generate-banner-pages.mjs`
 7. Run: `npm run build`
 8. Commit and push
@@ -41,33 +40,19 @@ The GitHub Actions workflow (`.github/workflows/update-banners.yml`) runs weekly
 ```json
 {
   "version": "7.2",
-  "updated": "2026-11-03",
+  "updated": "2026-11-28",
+  "lockedOfficial": true,
   "phases": [
     {
-      "id": "7.2-1",
-      "label": "Phase 1",
+      "id": "7.2-2",
+      "label": "Phase II",
       "version": "7.2",
-      "startUtc": "2026-11-18T18:00:00Z",
-      "endUtc": "2026-12-09T17:59:59Z",
-      "character": {
-        "name": "Character Name",
-        "rarity": 5,
-        "element": "Element",
-        "weapon": "Weapon Type",
-        "role": "Role"
-      },
-      "fourStars": ["Name1", "Name2", "Name3"],
-      "next": {
-        "speculated": false,
-        "character": "Next Character or TBA",
-        "rarity": 5,
-        "element": "TBA",
-        "weapon": "TBA",
-        "role": "TBA"
-      }
+      "durationText": "2026/11/24 18:00–2026/12/15 14:59",
+      "wishes": [],
+      "upcoming": { "announced": false, "summary": "The next phase has not yet been officially announced." }
     }
   ]
 }
 ```
 
-Use `"TBA"` for unknown values — the template handles this gracefully with "To be announced" fallbacks.
+Leave `startUtc` and `endUtc` unset when the official duration line has no timezone. The page generator then quotes `durationText` and does not render a UTC countdown.
