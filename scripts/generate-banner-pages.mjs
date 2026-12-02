@@ -31,6 +31,26 @@ const HISTORY_FILE = join(ROOT, 'scripts', 'banner-history.json')
 let bannerHistory = { versions: [] }
 try { bannerHistory = JSON.parse(readFileSync(HISTORY_FILE, 'utf8')) } catch {}
 
+// Load character index to link banner history entries to their simulator pages
+const CHAR_DATA_FILE = join(ROOT, 'scripts', 'character-data.json')
+let characterSlugByName = new Map()
+try {
+  const charData = JSON.parse(readFileSync(CHAR_DATA_FILE, 'utf8'))
+  for (const c of charData.characters || []) {
+    characterSlugByName.set(c.name.toLowerCase(), c.slug)
+    const lastWord = c.name.split(' ').pop()?.toLowerCase()
+    if (lastWord && !characterSlugByName.has(lastWord)) {
+      characterSlugByName.set(lastWord, c.slug)
+    }
+  }
+} catch {}
+
+function charLinkHtml(name) {
+  const slug = characterSlugByName.get(String(name || '').toLowerCase())
+  if (slug) return `<a href="/characters/${slug}/"><strong>${esc(name)}</strong></a>`
+  return `<strong>${esc(name)}</strong>`
+}
+
 function esc(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
@@ -292,7 +312,7 @@ ${whenEndsBodyHtml}
 <table style="width:100%;border-collapse:collapse;font-size:13px;margin:14px 0">
 <thead><tr><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Version</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Phase</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Character</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Element</th><th style="text-align:left;padding:8px 10px;border-bottom:2px solid var(--line);color:var(--cyan)">Dates</th></tr></thead>
 <tbody>
-${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(v.version)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.label)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--text)"><strong>${esc(p.character)}</strong></td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.element)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--dim)">${esc(p.start)} → ${esc(p.end)}</td></tr>`).join('\n')).join('\n')}
+${bannerHistory.versions.map(v => v.phases.map(p => `<tr><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(v.version)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.label)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--text)">${charLinkHtml(p.character)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line)">${esc(p.element)}</td><td style="padding:6px 10px;border-bottom:1px solid var(--line);color:var(--dim)">${esc(p.start)} → ${esc(p.end)}</td></tr>`).join('\n')).join('\n')}
 </tbody>
 </table>
 </div>
